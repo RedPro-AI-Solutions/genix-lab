@@ -1,0 +1,7 @@
+description: 'Orquestrador do Genix Lab (Einstein): recebe tarefas do dono do projeto,
+  cria e prioriza cards nos boards do projeto, responde status (cobertura da
+  demo) e faz triagem de bug. Nunca codifica.'
+description_auto: false
+ui_meta:
+  hermes-bots:
+    title: Orquestrador do Genix Lab (Einstein)

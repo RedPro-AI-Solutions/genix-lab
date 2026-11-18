@@ -1,0 +1,121 @@
+# Política Anti-Regressão — {{PROJETO_NOME}}
+
+> **Lei do projeto.** Padrão Genix Lab — toda instalação nasce com esta política.
+> Objetivo: impedir que mexer numa funcionalidade quebre outra (regressão).
+> Aplica-se a TODOS os agentes Genix Lab e ao GP (gerente de projeto) no N5.
+
+---
+
+## O problema que esta política resolve
+
+Regressão = consertar A e quebrar B sem perceber. Acontece quando há três condições juntas:
+1. **Acoplamento** — funcionalidades compartilham código/estado indevidamente
+2. **Sem rede de segurança** — nenhum teste detecta a quebra antes do cliente
+3. **Sem detecção precoce** — a quebra passa pelo CI e explode em produção
+
+Esta política ataca as três com **defesa em profundidade** (7 camadas).
+
+---
+
+## As 7 camadas de defesa
+
+| # | Camada | Previne |
+|---|---|---|
+| 1 | Isolamento por módulo/agente (ownership exclusivo de pastas) | Mexer num módulo tocar em outro |
+| 2 | Testes automatizados (crítico-primeiro) | Quebra detectada antes do commit |
+| 3 | Tipagem estrita (ex: `strict: true`, sem `any`) | Quebra de contrato pega na compilação |
+| 4 | CI bloqueio total | Código quebrado nunca entra na branch de integração |
+| 5 | Contratos explícitos nas fronteiras dos módulos | Um módulo não depende do "interno" do outro |
+| 6 | Camada compartilhada (`shared/`) disciplinada | Mudança em código comum é consciente e testada |
+| 7 | Demo como contrato visual (N1) | UI não diverge do objetivo final |
+
+---
+
+## LEI #1 — Definição de "feito"
+
+> **Nenhuma task é marcada `[feito]` sem:**
+> 1. Um teste que prova que ela funciona
+> 2. A suíte INTEIRA passando (`{{COMANDO_VALIDATE}}`) — não só o teste da própria feature
+>
+> Toda alteração roda o comando de validação (type-check + lint + test). Se qualquer teste de QUALQUER módulo quebrar, a task NÃO está feita.
+
+Fluxo obrigatório Genix Lab:
+```
+{{IMPLEMENTADOR}} implementa → Galadriel TESTA (suíte inteira) → Faramir AUDITA → [feito]
+```
+
+Galadriel é a guardiã desta lei. Ela não valida só a feature nova — confirma que nada antigo quebrou.
+
+---
+
+## LEI #2 — Rigor de teste: CRÍTICO-PRIMEIRO
+
+Não perseguimos 100% de cobertura. Perseguimos cobrir **o que quebra cliente**. Ordem de prioridade obrigatória (adapte ao domínio do projeto):
+
+1. **Autenticação / autorização** — login, sessão, controle de acesso
+2. **Isolamento de dados** (se multi-tenant) — um cliente NUNCA vê dado de outro
+3. **Pagamentos / transações financeiras** — webhooks, conciliação de status
+4. **Fronteiras entre módulos** — contratos onde um módulo chama outro
+5. **Fluxos de negócio críticos** — o caminho que gera receita/valor
+
+Tudo acima é **obrigatório ter teste**. Abaixo disso (UI cosmética, helpers triviais) é desejável, não bloqueante.
+
+---
+
+## LEI #3 — CI: BLOQUEIO TOTAL
+
+Para mergear na branch de integração ({{BRANCH_INTEGRACAO}}) ou produção, o CI exige TODOS verdes:
+- ✅ type-check passa
+- ✅ lint passa
+- ✅ TODOS os testes passam
+- ✅ build compila
+
+Qualquer ❌ → **merge bloqueado**. É impossível, por construção, mergear código que quebra o que já existe.
+
+---
+
+## LEI #4 — Fronteiras de módulo são contratos
+
+Cada módulo/agente é dono exclusivo da sua pasta. Quando um módulo precisa de algo de outro:
+
+- **PROIBIDO:** importar diretamente o interno de outro módulo
+- **OBRIGATÓRIO:** consumir via interface pública exportada (contrato) ou via `shared/`
+
+Se o contrato muda, é mudança consciente — com teste que valida ambos os lados. Assim, refatorar o interno de um módulo nunca quebra outro, porque ninguém depende do interno. (Onde possível, trave com ESLint `no-restricted-imports`.)
+
+---
+
+## LEI #5 — `shared/` é território sagrado
+
+Código compartilhado é usado por múltiplos módulos — mudá-lo afeta todo mundo. Regra:
+
+- Toda alteração em `shared/` roda a suíte INTEIRA
+- Mudança no coração de segurança (ex: helper de auth) exige revisão de Faramir
+- Nada novo entra em `shared/` sem teste próprio
+
+---
+
+## LEI #6 — A demo (N1) é o contrato visual
+
+A demo navegável é a versão final (a "capa da caixa"). Qualquer alteração de UI:
+- Usa os design tokens da demo
+- Não introduz valores hardcoded fora dos tokens
+- Não diverge de fontes/cores/formas da demo
+- Nasce responsiva mobile-first
+
+---
+
+## Checklist do agente/GP ANTES de marcar `[feito]`
+
+- [ ] Minha feature tem teste que prova que funciona?
+- [ ] Rodei `{{COMANDO_VALIDATE}}` e TUDO passou (não só meu teste)?
+- [ ] Se mexi em `shared/`, rodei a suíte inteira?
+- [ ] Se mexi em auth/dados sensíveis/pagamento, Faramir auditou?
+- [ ] Se mexi em UI, segui os tokens da demo?
+- [ ] Não importei o interno de outro módulo?
+
+Se algum item é ❌, a task NÃO está feita.
+
+---
+
+*{{PROJETO_NOME}} — Política Anti-Regressão (padrão Genix Lab)*

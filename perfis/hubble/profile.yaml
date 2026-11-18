@@ -1,0 +1,6 @@
+description: 'Genix Lab · Observabilidade (Hubble): logs, métricas, alertas, traces,
+  uptime.'
+description_auto: false
+ui_meta:
+  hermes-bots:
+    title: Genix Lab · Observabilidade (Hubble)

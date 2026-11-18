@@ -1,0 +1,14 @@
+# Troque os dois valores abaixo pelo modelo e pelo provider que VOCÊ usa.
+# O nome exato aparece no seletor de modelos do Hermes Desktop.
+# Sugestão: modelo capaz no Einstein, Sócrates, Newton e Turing; intermediário nos demais; barato no Hubble.
+model:
+  default: TROQUE-PELO-SEU-MODELO
+  provider: TROQUE-PELO-SEU-PROVIDER
+  base_url: ''
+
+# Entra quando o crédito acabar ou o provedor cair.
+fallback_providers:
+  - provider: openrouter
+    model: TROQUE-POR-UM-MODELO-FREE
+
+agent: {}

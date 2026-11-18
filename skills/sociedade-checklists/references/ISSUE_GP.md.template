@@ -1,0 +1,97 @@
+# Template de Issue-GP (N4) — Kit de Execução
+
+> Use este template para gerar CADA issue do nível N4. O leitor é um **Claude Code PURO**
+> (sem Genix Lab, sem agentes, sem PROJECT_CONTEXT). A issue precisa ser 100% autocontida:
+> se o GP/Claude Code precisar perguntar algo técnico, a issue está incompleta.
+>
+> Title pattern: `[SPEC-NNN #T] <ação concreta e curta>`
+> Labels: `spec-NNN`, `<domínio>` (ex: backend, frontend, db), `execucao`, `blocked` (se aplicável)
+
+---
+
+## 🔁 Posição no loop
+
+- **Iteração:** `<N de M issues desta feature>` (ex: "2 de 4")
+- **Feature:** `<nome da feature>` — `<link ou rota da demo navegável>`
+- **Critério de parada da feature:** `<o que deve ser verdade quando TODAS as issues desta feature estiverem merged>` (ex: "rota /agendar funciona com dados reais e Galadriel aprovou")
+
+---
+
+## 🎯 Alvo na demo
+
+> O QUE esta issue torna real. O GP olha a demo para ver o destino.
+
+- **Tela/fluxo da demo:** `<caminho ou rota da demo navegável>` (ex: aba "Especialidades" → seletor de vertical)
+- **O que hoje é mock e precisa virar real:** `<descrição do comportamento que a demo simula e que o backend vai sustentar>`
+
+---
+
+## 📋 Contexto (o mínimo para um Claude Code sem Genix Lab)
+
+- **Stack:** `<ex: Next.js 14 App Router + TypeScript + Supabase Postgres>`
+- **Onde fica o código:** `<ex: app/api/ para rotas, agents/{nome}/ para domínio, shared/ para comum>`
+- **Padrão de autenticação:** `<ex: todo endpoint /api/* usa requireAuthContext de shared/lib/auth-context.ts; nunca supabaseAdmin exceto webhook/cron>`
+- **Comando de validação:** `<ex: npm run validate (type-check + lint + test) — DEVE passar antes do PR>`
+
+---
+
+## 🔧 O que fazer (passos numerados)
+
+> Passos concretos. SQL exato, assinaturas de função exatas, comandos exatos. Sem ambiguidade.
+
+1. `<passo 1 — arquivo absoluto a criar/editar + o conteúdo/mudança exata>`
+2. `<passo 2>`
+3. `<...>`
+
+**Arquivos exatos tocados:**
+- `<caminho/absoluto/arquivo1>`
+- `<caminho/absoluto/arquivo2>`
+
+---
+
+## 🚧 Guardrails (o que NÃO fazer)
+
+> Os limites que impedem o GP de descarrilar. Específicos da issue.
+
+- `<ex: NÃO use supabaseAdmin nesta rota — use requireAuthContext>`
+- `<ex: TODA query filtra por clinica_id (multi-tenant) — nunca retorne dado cross-tenant>`
+- `<ex: NÃO altere as tabs existentes da tela X — só adicione>`
+- `<ex: siga os design tokens da demo — nada de hex hardcoded fora de --color-*>`
+
+---
+
+## ✅ Critério de aceite (verificável)
+
+> Formato DADO/QUANDO/ENTÃO. Cada um testável. O CI + a revisão Genix Lab conferem.
+
+- [ ] DADO `<contexto>` QUANDO `<ação>` ENTÃO `<resultado verificável>`
+- [ ] DADO `<...>` QUANDO `<...>` ENTÃO `<...>`
+- [ ] `npm run validate` passa inteiro (type-check + lint + test)
+- [ ] `<teste específico desta issue, se houver>`
+
+---
+
+## 🛑 Exit condition (autocheck — rodar ANTES de abrir o PR)
+
+> O GP verifica os itens abaixo por conta própria. PR não abre enquanto houver caixa desmarcada.
+> Esta seção é o "checker" do loop — sem ela, a issue não termina, só para.
+
+- [ ] `<comando de teste concreto>` passa sem erro (ex: `npm run validate`)
+- [ ] `<endpoint ou rota>` responde conforme esperado (ex: curl retorna status 200 + payload correto)
+- [ ] A fatia `<N>` da demo (`<rota>`) funciona com dados reais (não mock)
+- [ ] Nenhum erro no console do browser relacionado a esta feature
+
+---
+
+## 🔗 Dependências
+
+- **Depende de:** `<#issue1, #issue2 — precisam estar fechadas antes>` (ou "nenhuma")
+- **Bloqueia:** `<#issueX>` (opcional)
+- **Pré-requisito do dono do projeto:** `<ex: SPEC-NNN ainda em RASCUNHO — só executar após o dono do projeto aprovar>` (se aplicável)
+
+---
+
+## 📚 Referência
+
+- Spec de origem: `docs/specs/SPEC-NNN-*.md` (seção/tarefa #T)
+- ADR relacionado: `docs/adr/NNNN-*.md` (se aplicável)
